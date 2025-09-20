@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>YanaFitCalc — Калькулятор калорий и БЖУ</title>
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b0c10; --card:#121319; --muted:#9aa1b6; --text:#f4f6fb;
+      --line:#23263a; --acc:#7c5cff; --acc2:#23c9ff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, 'Helvetica Neue', Arial;
+      color:var(--text);
+      background:radial-gradient(1200px 600px at 20% -10%, #141833 0%, transparent 70%), linear-gradient(135deg,#0a0b13 0%, #0e1324 100%);
+      letter-spacing:.1px;
+    }
+    .wrap{max-width:980px;margin:28px auto;padding:18px}
+    .card{
+      background:rgba(18,19,25,.9);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:22px;
+      box-shadow:0 18px 40px rgba(0,0,0,.35);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Header */
+    .header{
+      margin-bottom:16px;
+      display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+    }
+    .logo{
+      width:68px;height:68px;border-radius:16px;border:1px solid var(--line);
+      object-fit:cover;background:#0e1020;
+      box-shadow:0 6px 18px rgba(0,0,0,.35);
+    }
+    .brand{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .brand .name{
+      font-weight:800; font-size:20px; letter-spacing:.3px;
+    }
+    .brand .tag{
+      line-height:1.35;
+    }
+    .brand .ru{
+      font-family:'Playfair Display', serif;
+      font-style:italic;
+      font-size:15px;
+    }
+    .brand .en{
+      display:block;
+      font-size:11px;
+      color:var(--muted);
+      opacity:.9;
+      margin-top:2px;
+      letter-spacing:.2px;
+    }
+
+    /* Buttons */
+    .cta{display:flex; gap:8px; flex-wrap:wrap}
+    .btn{
+      cursor:pointer; user-select:none;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      border:1px solid transparent;
+      padding:11px 14px; border-radius:12px;
+      background:linear-gradient(135deg,var(--acc),var(--acc2));
+      color:white; font-weight:700; font-size:14px;
+      transition:.2s;
+      box-shadow:0 10px 18px rgba(35,201,255,.15);
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{
+      background:#141736; border-color:var(--line); color:#e8eaf6;
+      box-shadow:none; font-weight:600;
+    }
+    .btn small{display:block; font-size:11px; opacity:.85; font-weight:500}
+
+    h1{
+      font-size:clamp(22px,3.5vw,30px);
+      margin:0 0 8px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    p.lead{color:var(--muted);margin:0 0 12px; font-size:14px}
+
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .col-12{grid-column:span 12} .col-6{grid-column:span 12}
+    @media(min-width:700px){.col-6{grid-column:span 6}}
+
+    label{display:block;font-size:12px;color:#c6c9d6;margin:2px 0 6px}
+    input,select{
+      width:100%; background:#0e1020; border:1px solid var(--line);
+      color:var(--text); border-radius:12px; padding:12px; font-size:15px; outline:none; transition:.2s;
+    }
+    input:focus,select:focus{border-color:#405cff; box-shadow:0 0 0 3px rgba(64,92,255,.15)}
+
+    .sep{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);margin:18px 0}
+
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+    .kpi{
+      background:#0f1124;border:1px solid var(--line);border-radius:14px;padding:16px
+    }
+    .kpi h3{margin:0 0 6px;font-size:12px;color:#c6c9d6;font-weight:600;letter-spacing:.4px}
+    .kpi .val{font-variant-numeric:tabular-nums;letter-spacing:.2px;font-size:22px;font-weight:800}
+
+    .note{font-size:12px;color:#a7aec9}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card header">
+      <img id="brandLogo" class="logo" src="https://files.catbox.moe/placeholder-square.png" alt="logo"/>
+      <div class="brand">
+        <div class="name">Яна Олешкевич</div>
+        <div class="tag">
+          <span class="ru">Невозможное исчезает, когда ты действуешь ✨</span>
+          <span class="en">Impossible disappears when you take action ✨</span>
+        </div>
+      </div>
+      </div>
+
+    <div class="card">
+      <h1>Калькулятор калорий (TDEE) и БЖУ</h1>
+      <p class="lead">
+        Посчитай BMR/TDEE и расклад БЖУ. Формула Миффлина‑Сан Жеора. Ссылка сохраняет параметры — удобно для био.<br>
+        <span style="opacity:.85">Calculate BMR/TDEE and macros. Mifflin–St Jeor. Link saves params — perfect for bio.</span>
+      </p>
+
+      <div class="grid" id="form">
+        <div class="col-6">
+          <label>Пол / Sex</label>
+          <select id="sex"><option value="female">Женский / Female</option><option value="male">Мужской / Male</option></select>
+        </div>
+        <div class="col-6">
+          <label>Единицы / Units</label>
+          <select id="units"><option value="metric">Метрические (кг, см)</option><option value="imperial">Imperial (lbs, ft/in)</option></select>
+        </div>
+
+        <div class="col-6">
+          <label>Возраст / Age</label>
+          <input id="age" type="number" min="12" max="99" placeholder="напр., 32" value="32" />
+        </div>
+        <div class="col-6 metric">
+          <label>Рост (см) / Height (cm)</label>
+          <input id="heightCm" type="number" min="120" max="230" placeholder="напр., 165" value="165" />
+        </div>
+        <div class="col-6 metric">
+          <label>Вес (кг) / Weight (kg)</label>
+          <input id="weightKg" type="number" min="35" max="250" placeholder="напр., 51" value="51" />
+        </div>
+        <div class="col-6 imperial" style="display:none">
+          <label>Рост / Height (ft + in)</label>
+          <div class="row">
+            <input id="heightFt" type="number" min="3" max="7" placeholder="ft" />
+            <input id="heightIn" type="number" min="0" max="11" placeholder="in" />
+          </div>
+        </div>
+        <div class="col-6 imperial" style="display:none">
+          <label>Вес / Weight (lbs)</label>
+          <input id="weightLb" type="number" min="80" max="500" placeholder="lbs" />
+        </div>
+
+        <div class="col-12">
+          <label>Активность / Activity</label>
+          <select id="activity">
+            <option value="1.2">Минимальная / Sedentary</option>
+            <option value="1.375">Лёгкая / Light</option>
+            <option value="1.55" selected>Средняя / Moderate</option>
+            <option value="1.725">Высокая / High</option>
+            <option value="1.9">Очень высокая / Very high</option>
+          </select>
+        </div>
+
+        <div class="col-6">
+          <label>Белок (г/кг) / Protein (g/kg)</label>
+          <input id="proteinPerKg" type="number" step="0.1" min="1.2" max="2.6" value="1.8" />
+          <div class="note">Рекомендация при сушке: 1.6–2.2 г/кг</div>
+        </div>
+        <div class="col-6">
+          <label>Жир (г/кг) / Fat (g/kg)</label>
+          <input id="fatPerKg" type="number" step="0.1" min="0.6" max="1.2" value="0.8" />
+          <div class="note">Минимум для гормонов: ≥0.6 г/кг</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="calcBtn">Рассчитать • Calculate</button>
+        <button class="btn secondary" id="shareBtn">Скопировать ссылку • Copy link</button>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="cards" id="results" hidden>
+        <div class="kpi"><h3>BMR (базовый обмен)</h3><div class="val" id="bmrVal">—</div><div class="note">kcal / день</div></div>
+        <div class="kpi"><h3>TDEE (поддержание)</h3><div class="val" id="tdeeVal">—</div><div class="note">kcal / день</div></div>
+        <div class="kpi"><h3>Сушка −20% / Cut −20%</h3><div class="val" id="cut20Val">—</div><div class="note">умеренный дефицит</div></div>
+        <div class="kpi"><h3>Набор +10% / Bulk +10%</h3><div class="val" id="bulk10Val">—</div><div class="note">лёгкий профицит</div></div>
+      </div>
+
+      <div id="macros" hidden style="margin-top:10px" class="card">
+        <div class="kpi" style="background:#0e1020;border-color:var(--line)">
+          <h3>БЖУ / Macros (поддержание / maintenance)</h3>
+          <div class="val"><span id="proteinOut">—</span> белка • <span id="fatOut">—</span> жира • <span id="carbOut">—</span> углеводов</div>
+          <div class="note">На «Сушке −20%» оставь белок и жир по граммам, а углеводы посчитай как остаток.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s)=>document.querySelector(s);
+    const $$ = (s)=>document.querySelectorAll(s);
+
+    function toggleUnits(){
+      const isMetric = $('#units').value === 'metric';
+      $$('.metric').forEach(el=>el.style.display = isMetric? 'block':'none');
+      $$('.imperial').forEach(el=>el.style.display = isMetric? 'none':'block');
+    }
+
+    function toMetric(){
+      if($('#units').value==='metric'){
+        return {
+          weightKg: parseFloat($('#weightKg').value||'0'),
+          heightCm: parseFloat($('#heightCm').value||'0')
+        }
+      } else {
+        const ft = parseFloat($('#heightFt').value||'0');
+        const inch = parseFloat($('#heightIn').value||'0');
+        const lb = parseFloat($('#weightLb').value||'0');
+        return { heightCm: (ft*12+inch)*2.54, weightKg: lb*0.453592 };
+      }
+    }
+
+    function calc(){
+      const sex = $('#sex').value;
+      const age = parseInt($('#age').value||'0',10);
+      const act = parseFloat($('#activity').value);
+      const {weightKg, heightCm} = toMetric();
+      const pPerKg = parseFloat($('#proteinPerKg').value||'1.8');
+      const fPerKg = parseFloat($('#fatPerKg').value||'0.8');
+
+      if(!age||!weightKg||!heightCm){
+        alert('Проверь возраст, рост и вес.');
+        return;
+      }
+      const s = sex==='male'? 5 : -161; // Mifflin-St Jeor
+      const bmr = 10*weightKg + 6.25*heightCm - 5*age + s;
+      const tdee = bmr * act;
+      const cut20 = tdee * 0.8;
+      const bulk10 = tdee * 1.1;
+
+      const protein = Math.round(pPerKg * weightKg); // g
+      const fat = Math.round(fPerKg * weightKg); // g
+      const kcalFromPF = protein*4 + fat*9;
+      const carbs = Math.max(0, Math.round((tdee - kcalFromPF)/4));
+
+      $('#bmrVal').textContent = Math.round(bmr) + ' ккал';
+      $('#tdeeVal').textContent = Math.round(tdee) + ' ккал';
+      $('#cut20Val').textContent = Math.round(cut20) + ' ккал';
+      $('#bulk10Val').textContent = Math.round(bulk10) + ' ккал';
+      $('#results').hidden = false;
+
+      $('#proteinOut').textContent = protein + ' г';
+      $('#fatOut').textContent = fat + ' г';
+      $('#carbOut').textContent = carbs + ' г';
+      $('#macros').hidden = false;
+
+      const params = new URLSearchParams({
+        sex, age, units: $('#units').value,
+        heightCm: Math.round(heightCm),
+        weightKg: +weightKg.toFixed(1),
+        activity: act,
+        pPerKg, fPerKg
+      });
+      ['logo','tag'].forEach(k=>{
+        const v = new URLSearchParams(location.search).get(k);
+        if(v) params.set(k,v);
+      });
+      history.replaceState(null,'','?'+params.toString());
+    }
+
+    function loadFromURL(){
+      const q = new URLSearchParams(location.search);
+      const logo = q.get('logo');
+      const tag = q.get('tag');
+            if(logo) document.getElementById('brandLogo').src = logo;
+      if(tag) document.querySelector('.brand .ru').innerHTML = decodeURIComponent(tag);
+
+                  
+      if(!q.has('age')) return;
+      $('#sex').value = q.get('sex')||'female';
+      $('#units').value = q.get('units')||'metric';
+      toggleUnits();
+      if($('#units').value==='metric'){
+        if(q.get('heightCm')) $('#heightCm').value = q.get('heightCm');
+        if(q.get('weightKg')) $('#weightKg').value = q.get('weightKg');
+      }
+      $('#age').value = q.get('age')||'';
+      if(q.get('activity')) $('#activity').value = q.get('activity');
+      if(q.get('pPerKg')) $('#proteinPerKg').value = q.get('pPerKg');
+      if(q.get('fPerKg')) $('#fatPerKg').value = q.get('fPerKg');
+      calc();
+    }
+
+    $('#units').addEventListener('change', toggleUnits);
+    $('#calcBtn').addEventListener('click', calc);
+    $('#shareBtn').addEventListener('click', ()=>{
+      if(!location.search.includes('age=')) calc();
+      navigator.clipboard.writeText(location.href).then(()=>{
+        alert('Ссылка с вашими параметрами скопирована / Link copied');
+      });
+    });
+
+    loadFromURL();
+  </script>
+</body>
+</html>
